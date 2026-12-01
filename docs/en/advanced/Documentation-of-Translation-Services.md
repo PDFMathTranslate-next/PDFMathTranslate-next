@@ -31,6 +31,14 @@ Currently supported Tier 1 translation engines include:
 6. Zhipu
 7. OpenAICompatible
 
+#### DeepSeek thinking mode
+
+DeepSeek thinking is enabled only when `deepseek_thinking_mode` is explicitly set to `enabled`. The default is `disabled`, and the selected mode is sent for any DeepSeek model name; this local mapping does not guarantee that every model supports the parameter.
+
+With thinking enabled, `deepseek_reasoning_effort` accepts `low`, `high`, or `max` and defaults to `low` when unset. With thinking disabled or **Unset (defaults to disabled)**, the request sends an explicit disabled mode and omits reasoning effort even when a value is configured. Older configuration files with `deepseek_thinking_mode = "null"` use the same disabled behavior as **Unset (defaults to disabled)**.
+
+The same settings apply to a separate DeepSeek term extraction engine through `term_deepseek_thinking_mode` and `term_deepseek_reasoning_effort`.
+
 #### Tier 2 (Community Support)
 
 **Tier 2 translation engines** are maintained and supported by the community.  

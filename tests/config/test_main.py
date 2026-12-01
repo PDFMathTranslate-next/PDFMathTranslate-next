@@ -271,6 +271,49 @@ class TestConfigManager:
         )
         assert merged["term_deepseek_detail"]["term_deepseek_reasoning_effort"] == "max"
 
+    @pytest.mark.parametrize("engine", ["deepseek", "term_deepseek"])
+    @pytest.mark.parametrize(
+        ("cli_effort", "env_effort", "file_effort"),
+        [("low", "high", "max"), ("high", "max", "low"), ("max", "low", "high")],
+    )
+    def test_deepseek_reasoning_effort_settings_precedence(
+        self, tmp_path, monkeypatch, engine, cli_effort, env_effort, file_effort
+    ):
+        cm = ConfigManager()
+        parser, _ = build_args_parser()
+        detail = f"{engine}_detail"
+        field = f"{engine}_reasoning_effort"
+        flag = "--" + field.replace("_", "-")
+        config_file = tmp_path / "deepseek.toml"
+        cm._write_toml_file(config_file, {detail: {field: file_effort}})
+        monkeypatch.setenv(f"PDF2ZH_{field.upper()}", env_effort)
+
+        explicit_args = parser.parse_args([flag, cli_effort])
+        omitted_args = parser.parse_args([])
+        assert getattr(explicit_args, field) == cli_effort
+        assert getattr(omitted_args, field) is MagicDefault
+        explicit_cli = cm.parse_dict_vars(
+            dict_vars={field: getattr(explicit_args, field)}
+        )
+        omitted_cli = cm.parse_dict_vars(
+            dict_vars={
+                name: value
+                for name, value in vars(omitted_args).items()
+                if value is not MagicDefault
+            }
+        )
+
+        file_only = cm.merge_settings([omitted_cli, cm._read_toml_file(config_file)])
+        assert file_only[detail][field] == file_effort
+        with_env = cm.merge_settings(
+            [omitted_cli, cm.parse_env_vars(), cm._read_toml_file(config_file)]
+        )
+        assert with_env[detail][field] == env_effort
+        with_cli = cm.merge_settings(
+            [explicit_cli, cm.parse_env_vars(), cm._read_toml_file(config_file)]
+        )
+        assert with_cli[detail][field] == cli_effort
+
     def test_initialize_config(self, monkeypatch: pytest.MonkeyPatch):
         """Test complete configuration initialization"""
         # Set up environment variables
@@ -511,13 +554,16 @@ class TestConfigManager:
         assert isinstance(default_config["basic"]["debug"], bool)
         assert isinstance(default_config["translation"]["qps"], int | float)
         assert "deepseek_thinking_mode" in default_config["deepseek_detail"]
-        assert "deepseek_reasoning_effort" in default_config["deepseek_detail"]
+        assert default_config["deepseek_detail"]["deepseek_reasoning_effort"] is None
         assert (
             default_config["deepseek_detail"]["deepseek_thinking_mode"]
             == "disabled"
         )
         assert "term_deepseek_thinking_mode" in default_config["term_deepseek_detail"]
-        assert "term_deepseek_reasoning_effort" in default_config["term_deepseek_detail"]
+        assert (
+            default_config["term_deepseek_detail"]["term_deepseek_reasoning_effort"]
+            is None
+        )
         assert (
             default_config["term_deepseek_detail"]["term_deepseek_thinking_mode"]
             == "disabled"

@@ -215,12 +215,12 @@ class DeepSeekSettings(BaseModel):
     )
     deepseek_reasoning_effort: str | None = Field(
         default=None,
-        description="Reasoning effort for DeepSeek thinking mode (high/max)",
+        description="Reasoning effort for DeepSeek thinking mode (low/high/max)",
         json_schema_extra={
             "gui": {
                 "widget": "dropdown",
-                "choices": ["high", "max"],
-                "default_on_show": "high",
+                "choices": ["low", "high", "max"],
+                "default_on_show": "low",
                 "visible_when": {
                     "field": "deepseek_thinking_mode",
                     "equals": "enabled",
@@ -236,14 +236,13 @@ class DeepSeekSettings(BaseModel):
         self.deepseek_api_key = _clean_string(self.deepseek_api_key)
         self.deepseek_model = _clean_string(self.deepseek_model)
         self.deepseek_thinking_mode = _clean_string(self.deepseek_thinking_mode)
-        self.deepseek_reasoning_effort = _clean_string(self.deepseek_reasoning_effort)
+        self.deepseek_reasoning_effort = (
+            _clean_string(self.deepseek_reasoning_effort) or None
+        )
         if self.deepseek_thinking_mode not in (None, "enabled", "disabled"):
             raise ValueError("DeepSeek thinking mode must be enabled or disabled")
-        if self.deepseek_reasoning_effort and self.deepseek_reasoning_effort not in (
-            "high",
-            "max",
-        ):
-            raise ValueError("DeepSeek reasoning effort must be high or max")
+        if self.deepseek_reasoning_effort not in (None, "low", "high", "max"):
+            raise ValueError("DeepSeek reasoning effort must be low, high, or max")
 
     def transform(self) -> OpenAISettings:
         settings = OpenAISettings(
@@ -254,9 +253,8 @@ class DeepSeekSettings(BaseModel):
         )
         if self.deepseek_thinking_mode == "enabled":
             settings._openai_extra_body = {"thinking": {"type": "enabled"}}
-            if self.deepseek_reasoning_effort:
-                settings.openai_reasoning_effort = self.deepseek_reasoning_effort
-                settings.openai_send_reasoning_effort = True
+            settings.openai_reasoning_effort = self.deepseek_reasoning_effort or "low"
+            settings.openai_send_reasoning_effort = True
         elif self.deepseek_thinking_mode in (None, "disabled"):
             settings._openai_extra_body = {"thinking": {"type": "disabled"}}
         return settings

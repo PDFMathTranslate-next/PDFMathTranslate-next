@@ -50,6 +50,7 @@ class OllamaTranslator(BaseTranslator):
         if (max_token := len(text) * 5) > self.options["num_predict"]:
             self.options["num_predict"] = max_token
         response = self.client.chat(
+            think=False,
             model=self.model,
             options=self.options,
             messages=self.prompt(text),
@@ -75,6 +76,7 @@ class OllamaTranslator(BaseTranslator):
             self.options["num_predict"] = max_token
 
         response = self.client.chat(
+            think=False,
             model=self.model,
             options=self.options,
             messages=[

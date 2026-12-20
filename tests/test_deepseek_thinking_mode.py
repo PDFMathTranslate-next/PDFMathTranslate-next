@@ -48,7 +48,9 @@ def build_deepseek_settings(
     return settings
 
 
-def build_translator(settings: SettingsModel) -> tuple[OpenAITranslator, FakeOpenAIClient]:
+def build_translator(
+    settings: SettingsModel,
+) -> tuple[OpenAITranslator, FakeOpenAIClient]:
     fake_client = FakeOpenAIClient()
     with patch(
         "pdf2zh_next.translator.translator_impl.openai.openai.OpenAI",
@@ -136,6 +138,58 @@ def test_deepseek_rejects_unknown_reasoning_effort():
         assert str(exc) == "DeepSeek reasoning effort must be high or max"
     else:
         raise AssertionError("Expected unknown DeepSeek reasoning effort to fail")
+
+
+def test_deepseek_flash_alias_unforced_omits_extra_body_and_reasoning_effort():
+    settings = build_deepseek_settings("deepseek-flash")
+    translator, fake_client = build_translator(settings)
+
+    translator.do_translate("hello")
+
+    request_kwargs = fake_client.completions.calls[0]
+    assert "extra_body" not in request_kwargs
+    assert "reasoning_effort" not in request_kwargs
+
+
+def test_deepseek_flash_alias_disabled_sends_extra_body_without_reasoning_effort():
+    settings = build_deepseek_settings(
+        "deepseek-flash",
+        thinking_mode="disabled",
+        reasoning_effort="max",
+    )
+    translator, fake_client = build_translator(settings)
+
+    translator.do_translate("hello")
+
+    request_kwargs = fake_client.completions.calls[0]
+    assert request_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    assert "reasoning_effort" not in request_kwargs
+
+
+def test_deepseek_flash_alias_enabled_sends_extra_body_and_configured_effort():
+    settings = build_deepseek_settings(
+        "deepseek-flash",
+        thinking_mode="enabled",
+        reasoning_effort="high",
+    )
+    translator, fake_client = build_translator(settings)
+
+    translator.do_llm_translate("hello")
+
+    request_kwargs = fake_client.completions.calls[0]
+    assert request_kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
+    assert request_kwargs["reasoning_effort"] == "high"
+
+
+def test_deepseek_documented_new_generation_models_send_thinking_controls():
+    for model in ("deepseek-v4-pro", "deepseek-v4-flash"):
+        settings = build_deepseek_settings(model, thinking_mode="disabled")
+        translator, fake_client = build_translator(settings)
+
+        translator.do_translate("hello")
+
+        request_kwargs = fake_client.completions.calls[0]
+        assert request_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
 
 
 def test_deepseek_alias_models_do_not_send_extra_body_thinking():

@@ -179,6 +179,22 @@ GUI_PASSWORD_FIELDS.append("deepl_auth_key")
 # and return the OpenAISettings instance using the transform method.
 
 
+def _deepseek_supports_thinking_controls(model: str) -> bool:
+    """Return whether a DeepSeek model accepts explicit thinking controls.
+
+    The ``thinking`` and ``reasoning_effort`` request parameters are supported
+    by the V4 lineup and by the ``deepseek-flash`` alias (V4.1 Flash). Legacy
+    aliases such as ``deepseek-chat`` and ``deepseek-reasoner`` keep their
+    fixed thinking behaviour and must not receive these parameters.
+    """
+    model = model.strip().lower()
+    return (
+        model.startswith("deepseek-v4")
+        or model == "deepseek-flash"
+        or model.startswith("deepseek-flash-")
+    )
+
+
 class DeepSeekSettings(BaseModel):
     """DeepSeek settings"""
 
@@ -197,7 +213,7 @@ class DeepSeekSettings(BaseModel):
     )
     deepseek_thinking_mode: str | None = Field(
         default=None,
-        description="Thinking mode for DeepSeek v4 models (enabled/disabled)",
+        description="Thinking mode for DeepSeek V4 / deepseek-flash models (enabled/disabled)",
         json_schema_extra={
             "gui": {
                 "widget": "dropdown",
@@ -249,7 +265,9 @@ class DeepSeekSettings(BaseModel):
             openai_base_url="https://api.deepseek.com/v1",
             openai_enable_json_mode=self.deepseek_enable_json_mode,
         )
-        if self.deepseek_model and self.deepseek_model.startswith("deepseek-v4-"):
+        if self.deepseek_model and _deepseek_supports_thinking_controls(
+            self.deepseek_model
+        ):
             if self.deepseek_thinking_mode == "enabled":
                 settings._openai_extra_body = {"thinking": {"type": "enabled"}}
                 if self.deepseek_reasoning_effort:

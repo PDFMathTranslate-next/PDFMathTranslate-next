@@ -82,6 +82,10 @@ You can try our application out using either of the following services:
 
 For different use cases, we provide distinct methods to use our program. Check out [this page](./getting-started/getting-started.md) for more information.
 
+> [!NOTE]
+>
+> The Google translation engine (`--google`) supports two modes. By default it uses an unofficial, undocumented Google Translate endpoint: it needs no API key, but Google may rate-limit, block, or change it at any time. Passing `--google-api-key <key>` switches to the official Google Cloud Translation API v2. `--google-endpoint <url>` overrides the endpoint URL in either mode. See [Unofficial APIs](./docs/en/advanced/Documentation-of-Translation-Services.md#unofficial-apis).
+
 <h2 id="usage">Advanced Options</h2>
 
 For detailed explanations, please refer to our document about [Advanced Usage](https://pdf2zh-next.com/advanced/advanced.html) for a full list of each option.

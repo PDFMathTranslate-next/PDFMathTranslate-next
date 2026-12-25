@@ -38,9 +38,19 @@ When these engines encounter issues, the project maintainers will not provide di
 
 All engines that are supported by the program but not explicitly listed under Tier 1 are considered Tier 2 translation engines.
 
+#### Unofficial APIs
+
+Some engines call undocumented or unofficial endpoints instead of official provider APIs. They work without an API key, but have no SLA: the provider may rate-limit, block, or change them at any time, and they are maintained on a best-effort basis.
+
+1. Google (`--google`): has two modes.
+   - Unofficial mode (default, no API key): uses the free undocumented `translate.googleapis.com/translate_a/single` endpoint. This is not an official Google Cloud Translation API. Text is sent to Google Translate.
+   - Official mode: pass `--google-api-key <key>` to use Google Cloud Translation API v2 (enable the Cloud Translation API in Google Cloud console and create an API key there). The request goes to `translation.googleapis.com/language/translate/v2` and the key is sent in the `X-Goog-Api-Key` header.
+   - Use `--google-endpoint <url>` in either mode to override the endpoint URL (for example a proxy or a changed endpoint).
+
+   This project is not affiliated with Google.
+
 #### Deprecated Engines
 
 The following translation engines have been **deprecated** and will no longer be maintained or supported:
 
 1. Bing
-2. Google

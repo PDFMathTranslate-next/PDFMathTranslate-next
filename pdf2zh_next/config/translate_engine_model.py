@@ -156,8 +156,25 @@ class GoogleSettings(BaseModel):
 
     translate_engine_type: Literal["Google"] = Field(default="Google")
 
+    google_api_key: str | None = Field(
+        default=None,
+        description="API key for Google Cloud Translation API (optional, uses official API when set)",
+    )
+    google_endpoint: str | None = Field(
+        default=None,
+        description="Custom Google Translate endpoint URL (optional)",
+    )
+
     def validate_settings(self) -> None:
-        pass
+        self.google_api_key = _clean_string(self.google_api_key)
+        self.google_endpoint = _clean_string(self.google_endpoint)
+        if self.google_endpoint and not self.google_endpoint.startswith(
+            ("http://", "https://")
+        ):
+            raise ValueError("Google endpoint must start with http:// or https://")
+
+
+GUI_PASSWORD_FIELDS.append("google_api_key")
 
 
 class DeepLSettings(BaseModel):

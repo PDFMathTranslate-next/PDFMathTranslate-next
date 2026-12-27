@@ -26,8 +26,9 @@ dependencies = [
     "deepl",
     "openai>=1.0.0",
     "azure-ai-translation-text<=1.0.1",
-    # 5.36 has a bug, webui starts with a white screen
-    "gradio<5.36",
+    # 5.36 has a bug, webui starts with a white screen. Below 5.35, the
+    # resolver falls back to a release that lacks show_progress_on (#368).
+    "gradio>=5.35,<5.36",
     "tencentcloud-sdk-python-tmt",
     "gradio-pdf>=0.0.21",
     "peewee>=3.17.8",

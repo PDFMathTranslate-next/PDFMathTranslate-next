@@ -14,7 +14,7 @@ To install uv on your computer, please refer to [this article](https://docs.astr
 
 #### Installation
 
-1. Python installed (3.10 <= version <= 3.12);
+1. Python installed (3.11 <= version <= 3.12);
 
 2. Use the following command to use our package:
 
